@@ -1,0 +1,1108 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Surprise de Noël • Pour Manon ✨</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Librairies pour export Image HD (mobile) et PDF (ordinateur) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+  <style>
+    :root {
+      --gold: #f5d076;
+      --gold-light: #fff3c4;
+      --gold-dark: #a67822;
+      --bg-deep: #050814;
+      --glass: rgba(14, 21, 46, 0.8);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: radial-gradient(circle at 50% 25%, #1c2754 0%, #090e22 60%, #03050d 100%);
+      color: #fff;
+      font-family: 'Montserrat', sans-serif;
+    }
+
+    #sky {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .star {
+      position: absolute;
+      background: #fff;
+      border-radius: 50%;
+      animation: twinkle var(--dur, 3s) infinite ease-in-out alternate;
+    }
+
+    @keyframes twinkle {
+      0% { opacity: 0.2; transform: scale(0.75); }
+      100% { opacity: 1; transform: scale(1.25); box-shadow: 0 0 8px #fff; }
+    }
+
+    .stage {
+      position: fixed;
+      inset: 0;
+      display: none;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+      z-index: 10;
+      opacity: 0;
+      transition: opacity 0.65s ease;
+      overflow-y: auto;
+    }
+
+    .stage.active {
+      display: flex;
+      opacity: 1;
+    }
+
+    /* ================= ÉTAPE 1 : CADEAU & CADENAS 3D ================= */
+    .card-glass {
+      width: 100%;
+      max-width: 400px;
+      background: var(--glass);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(245, 208, 118, 0.35);
+      border-radius: 26px;
+      padding: 24px 16px 22px;
+      text-align: center;
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.8), 0 0 40px rgba(245, 208, 118, 0.14);
+    }
+
+    .date-pill {
+      display: inline-block;
+      font-size: 10.5px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--gold);
+      background: rgba(245, 208, 118, 0.12);
+      border: 1px solid rgba(245, 208, 118, 0.35);
+      padding: 5px 14px;
+      border-radius: 50px;
+      margin-bottom: 10px;
+      font-weight: 600;
+    }
+
+    h1.title-serif {
+      font-family: 'Cinzel', serif;
+      font-size: 22px;
+      margin: 4px 0 8px;
+      color: var(--gold-light);
+      letter-spacing: 0.6px;
+    }
+
+    .subtitle {
+      font-size: 12.5px;
+      color: #cbd5e1;
+      margin: 0 0 16px;
+      line-height: 1.45;
+    }
+
+    .gift-lock-btn {
+      position: relative;
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      cursor: pointer;
+      margin: 12px 0 8px;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .gift-lock-btn:active { transform: scale(0.94); }
+
+    .gift-emoji {
+      font-size: 112px;
+      filter: drop-shadow(0 15px 30px rgba(0,0,0,0.65));
+      animation: floatGift 3s ease-in-out infinite;
+    }
+    @keyframes floatGift {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-9px); }
+    }
+
+    .padlock-badge {
+      position: absolute;
+      bottom: 8px; right: -4px;
+      width: 54px; height: 54px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #fce39d, #c59332);
+      color: #161005;
+      display: flex; justify-content: center; align-items: center;
+      font-size: 24px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.6), 0 0 16px rgba(245, 208, 118, 0.65);
+      border: 2px solid #fff3c4;
+      animation: pulseGlow 2s infinite;
+    }
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 8px 20px rgba(0,0,0,0.6), 0 0 12px rgba(245, 208, 118, 0.5); }
+      50% { box-shadow: 0 8px 26px rgba(0,0,0,0.6), 0 0 26px rgba(245, 208, 118, 0.95); }
+    }
+
+    .tap-hint { font-size: 12px; color: var(--gold); margin-top: 10px; font-weight: 600; }
+    #lockInterface { display: none; }
+
+    .lock-3d-stage {
+      perspective: 900px;
+      display: flex; flex-direction: column; align-items: center;
+      margin: 4px 0 14px;
+      animation: lockAppear 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    @keyframes lockAppear {
+      0% { transform: scale(0.75) rotateX(18deg); opacity: 0; }
+      100% { transform: scale(1) rotateX(0deg); opacity: 1; }
+    }
+
+    .shackle-3d-wrap { width: 144px; height: 68px; position: relative; z-index: 1; margin-bottom: -18px; }
+    .shackle-3d {
+      width: 100%; height: 100%;
+      border-radius: 72px 72px 0 0;
+      background: linear-gradient(90deg, #6e7785 0%, #f8fafc 22%, #94a3b8 45%, #e2e8f0 70%, #475569 100%);
+      padding: 16px 16px 0 16px;
+      box-shadow: inset 0 4px 8px rgba(255,255,255,0.85), 0 8px 18px rgba(0,0,0,0.65);
+      transform-origin: 18px bottom;
+      transition: transform 0.7s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .shackle-3d-inner { width: 100%; height: 100%; border-radius: 56px 56px 0 0; background: #0a0f24; }
+    .shackle-3d.unlocked { transform: translateY(-28px) rotate(-32deg); }
+
+    .padlock-3d-body {
+      position: relative; z-index: 2; width: 100%; max-width: 344px;
+      background: repeating-linear-gradient(90deg, rgba(255,255,255,0.03) 0px, rgba(255,255,255,0.03) 1px, transparent 1px, transparent 3px),
+                  linear-gradient(155deg, #f3d27d 0%, #c6922d 30%, #8f6315 65%, #e3bc5b 100%);
+      border-radius: 20px;
+      padding: 18px 12px 16px;
+      box-shadow: 0 10px 0 #5e3f0b, 0 18px 34px rgba(0,0,0,0.82), inset 0 2px 3px rgba(255, 250, 220, 0.9);
+      border: 1.5px solid #fff2c2;
+    }
+    .padlock-3d-body.shake-lock { animation: lockBump 0.22s ease; }
+    .padlock-3d-body.unlock-glow { box-shadow: 0 10px 0 #5e3f0b, 0 0 45px rgba(245, 208, 118, 0.95); }
+    @keyframes lockBump { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(3px); } }
+
+    .lock-screw {
+      position: absolute; width: 10px; height: 10px; border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff6d1, #8a621a);
+      top: 9px;
+    }
+    .lock-screw.left { left: 11px; }
+    .lock-screw.right { right: 11px; }
+
+    .dials-casing {
+      background: #14100a; border-radius: 12px; padding: 8px 6px;
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 5px;
+    }
+    .dial-col { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+    .dial-drum {
+      width: 100%; height: 78px; position: relative; border-radius: 7px;
+      background: linear-gradient(180deg, #090b10 0%, #3d4352 16%, #e2e8f0 44%, #ffffff 50%, #cbd5e1 58%, #333947 84%, #090b10 100%);
+      overflow: hidden; cursor: ns-resize; touch-action: none;
+    }
+    .dial-track { position: absolute; top: 0; left: 0; width: 100%; display: flex; flex-direction: column; align-items: center; }
+    .dial-digit { height: 78px; line-height: 78px; font-size: 30px; font-weight: 800; color: #141926; font-family: 'Cinzel', serif; }
+    .led-dot { width: 8px; height: 8px; border-radius: 50%; background: #2b2110; transition: all 0.3s ease; }
+    .led-dot.warm { background: #4ade80; box-shadow: 0 0 8px #4ade80, 0 0 14px rgba(74, 222, 128, 0.9); transform: scale(1.2); }
+
+    .clues-grid { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; text-align: left; }
+    .clue-item {
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(255, 255, 255, 0.06); border: 1px solid rgba(245, 208, 118, 0.22);
+      border-radius: 12px; padding: 8px 12px; font-size: 12px; transition: all 0.35s ease;
+    }
+    .clue-item.solved { background: rgba(74, 222, 128, 0.14); border-color: #4ade80; color: #dcfce7; }
+    .clue-tag { font-size: 10px; font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--gold); margin-right: 8px; }
+
+    /* ================= ÉTAPE 2 : BOULE À NEIGE 3D ================= */
+    #stage2 { padding: 0; }
+    #canvasContainer { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 5; }
+
+    .globe-ui-top {
+      position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+      z-index: 20; width: 90%; max-width: 380px; text-align: center; pointer-events: none;
+    }
+    .globe-banner {
+      display: inline-block; background: rgba(12, 18, 40, 0.76); backdrop-filter: blur(12px);
+      border: 1px solid rgba(245, 208, 118, 0.4); border-radius: 50px;
+      padding: 8px 18px; font-size: 12.5px; color: var(--gold-light);
+    }
+
+    .globe-ui-bottom {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      z-index: 20; display: flex; flex-direction: column; align-items: center; gap: 10px;
+      width: calc(100% - 130px); max-width: 310px;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #fce39d 0%, #d49b35 100%);
+      color: #161005; border: none; border-radius: 50px;
+      padding: 13px 20px; font-family: 'Montserrat', sans-serif;
+      font-weight: 700; font-size: 13px; cursor: pointer;
+      box-shadow: 0 10px 28px rgba(212, 155, 53, 0.48);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      width: 100%; max-width: 270px;
+    }
+    .btn-gold:active { transform: scale(0.95); }
+
+    .btn-outline {
+      background: rgba(14, 21, 46, 0.85); color: var(--gold-light);
+      border: 1px solid rgba(245, 208, 118, 0.55); border-radius: 50px;
+      padding: 11px 18px; font-family: 'Montserrat', sans-serif;
+      font-weight: 600; font-size: 12.5px; cursor: pointer;
+      transition: transform 0.2s ease;
+    }
+    .btn-outline:active { transform: scale(0.95); }
+
+    .shake-bar { width: 180px; height: 5px; background: rgba(255,255,255,0.2); border-radius: 10px; overflow: hidden; }
+    .shake-bar-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #c59332, #fff3c4); transition: width 0.25s ease; }
+
+    #zoomBtn {
+      position: fixed; right: 18px; bottom: 24px; z-index: 25;
+      width: 56px; height: 56px; border-radius: 50%;
+      border: 1.5px solid rgba(245, 208, 118, 0.8);
+      background: rgba(14, 21, 46, 0.88); color: var(--gold-light); font-size: 22px;
+      display: none; justify-content: center; align-items: center; cursor: pointer;
+      backdrop-filter: blur(12px); box-shadow: 0 10px 26px rgba(0,0,0,0.65);
+    }
+
+    /* ================= ÉTAPE 3 : RÉCAPITULATIF INCROYABLE & EXPORT IMAGE / PDF ================= */
+    .surprise-wrapper {
+      width: 100%;
+      max-width: 410px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+      margin: auto 0;
+      animation: grandReveal 0.85s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+
+    @keyframes grandReveal {
+      0% { transform: scale(0.5) translateY(45px); opacity: 0; }
+      100% { transform: scale(1) translateY(0); opacity: 1; }
+    }
+
+    /* Carte souvenir capturable en Image / PDF */
+    #souvenirCard {
+      position: relative;
+      width: 100%;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(245, 208, 118, 0.22) 0%, transparent 55%),
+        linear-gradient(160deg, #131b42 0%, #24164a 52%, #0e1430 100%);
+      border: 2px solid var(--gold);
+      border-radius: 26px;
+      padding: 28px 20px 24px;
+      text-align: center;
+      box-shadow: 0 30px 75px rgba(0, 0, 0, 0.88), 0 0 50px rgba(245, 208, 118, 0.32);
+      overflow: hidden;
+    }
+
+    /* Correctif export html2canvas : évite le chevauchement des lettres */
+    #souvenirCard.exporting * {
+      letter-spacing: 0px !important;
+      animation: none !important;
+    }
+    #souvenirCard.exporting::before {
+      display: none !important;
+    }
+
+    /* Reflet brillant qui traverse la carte */
+    #souvenirCard::before {
+      content: '';
+      position: absolute;
+      top: -60%; left: -70%;
+      width: 45%; height: 220%;
+      background: linear-gradient(90deg, transparent, rgba(255, 243, 196, 0.16), transparent);
+      transform: rotate(25deg);
+      animation: shimmerSweep 4s infinite;
+      pointer-events: none;
+    }
+
+    @keyframes shimmerSweep {
+      0% { left: -70%; }
+      45%, 100% { left: 135%; }
+    }
+
+    .castle-crown {
+      font-size: 46px;
+      display: inline-block;
+      filter: drop-shadow(0 0 18px rgba(245, 208, 118, 0.9));
+      animation: castleFloat 2.8s ease-in-out infinite;
+    }
+
+    @keyframes castleFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-6px) scale(1.06); }
+    }
+
+    /* Empilement propre des 2 Billets VIP (zéro chevauchement) */
+    .tickets-fan {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 12px;
+      margin: 16px auto 14px;
+      width: 100%;
+    }
+
+    .vip-ticket {
+      position: relative;
+      width: 100%;
+      max-width: 280px;
+      background: linear-gradient(135deg, #fff0b8 0%, #f1c453 45%, #c58f24 100%);
+      color: #161005;
+      border-radius: 14px;
+      padding: 13px 18px;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+      border: 1.5px solid #fff8d6;
+      text-align: left;
+      transition: transform 0.3s ease;
+    }
+
+    .vip-ticket::before, .vip-ticket::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 14px;
+      height: 14px;
+      background: #1b1640;
+      border-radius: 50%;
+      transform: translateY(-50%);
+    }
+    .vip-ticket::before { left: -7px; }
+    .vip-ticket::after { right: -7px; }
+
+    .vip-ticket.left {
+      transform: rotate(-1.5deg);
+    }
+
+    .vip-ticket.right {
+      transform: rotate(1.5deg);
+    }
+
+    .ticket-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px dashed rgba(22, 16, 5, 0.35);
+      padding-bottom: 5px;
+      margin-bottom: 6px;
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 1.4px;
+      text-transform: uppercase;
+    }
+
+    .ticket-main-title {
+      font-family: 'Cinzel', serif;
+      font-size: 16.5px;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+
+    .ticket-bottom-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.85;
+    }
+
+    .recap-badges {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 14px 0 12px;
+    }
+
+    .r-badge {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(245, 208, 118, 0.3);
+      border-radius: 12px;
+      padding: 8px 6px;
+    }
+
+    .r-badge small {
+      display: block;
+      font-size: 9px;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: var(--gold);
+      margin-bottom: 3px;
+    }
+
+    .r-badge strong {
+      font-size: 11.5px;
+      color: #fff;
+    }
+
+    .surprise-footer-note {
+      font-size: 12.5px;
+      color: #e2e8f0;
+      margin: 6px 0 0;
+      line-height: 1.45;
+    }
+
+    .actions-stack {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      align-items: center;
+    }
+
+    .actions-row {
+      width: 100%;
+      display: flex;
+      gap: 10px;
+    }
+    .actions-row button { flex: 1; }
+
+    /* Particules feux d'artifice */
+    .sparkle-burst {
+      position: fixed;
+      pointer-events: none;
+      z-index: 120;
+      font-size: 22px;
+      animation: fireworkOut 1.4s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes fireworkOut {
+      0% { transform: translate(-50%, -50%) scale(0.3) rotate(0deg); opacity: 1; }
+      75% { opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(1.25) rotate(var(--rot)); opacity: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="sky"></div>
+
+  <!-- ÉTAPE 1 : CADEAU & CADENAS 3D -->
+  <section id="stage1" class="stage active">
+    <div class="card-glass">
+      <span class="date-pill">✨ 24 Décembre • Pour Manon ✨</span>
+
+      <div id="giftIntro">
+        <h1 class="title-serif">Un Cadeau Scellé</h1>
+        <p class="subtitle">Ce dernier présent est protégé par un cadenas doré. Touche-le pour le déverrouiller.</p>
+        <div class="gift-lock-btn" id="openLockBtn">
+          <div class="gift-emoji">🎁</div>
+          <div class="padlock-badge">🔒</div>
+        </div>
+        <div class="tap-hint">Touche le cadenas</div>
+      </div>
+
+      <div id="lockInterface">
+        <h1 class="title-serif">Cadenas Secret</h1>
+        <p class="subtitle">Fais glisser chaque molette vers le haut ou le bas. Un voyant vert s'allume à chaque bon chiffre.</p>
+
+        <div class="lock-3d-stage">
+          <div class="shackle-3d-wrap">
+            <div class="shackle-3d" id="shackle"><div class="shackle-3d-inner"></div></div>
+          </div>
+          <div class="padlock-3d-body" id="padlockBody">
+            <div class="lock-screw left"></div>
+            <div class="lock-screw right"></div>
+            <div class="dials-casing" id="dialsRow"></div>
+          </div>
+        </div>
+
+        <div class="clues-grid">
+          <div class="clue-item" id="clue1">
+            <span><span class="clue-tag">Duo 1</span> Notre première rencontre</span>
+            <span class="clue-status">••</span>
+          </div>
+          <div class="clue-item" id="clue2">
+            <span><span class="clue-tag">Duo 2</span> Notre date de relation</span>
+            <span class="clue-status">••</span>
+          </div>
+          <div class="clue-item" id="clue3">
+            <span><span class="clue-tag">Duo 3</span> Le jour que tu attends tant</span>
+            <span class="clue-status">••</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ÉTAPE 2 : BOULE À NEIGE 3D -->
+  <section id="stage2" class="stage">
+    <div id="canvasContainer"></div>
+    <div class="globe-ui-top">
+      <div class="globe-banner" id="globeBanner">❄️ Secoue la boule pour découvrir ce qu'elle cache !</div>
+    </div>
+    <div class="globe-ui-bottom">
+      <div class="shake-bar" id="shakeBar"><div class="shake-bar-fill" id="shakeBarFill"></div></div>
+      <button class="btn-gold" id="shakeBtn">Secouer la boule ❄️</button>
+      <button class="btn-gold" id="revealSurpriseBtn" style="display:none;">Découvrir ma surprise 🎁</button>
+    </div>
+    <button id="zoomBtn" title="Zoom perspective sur la boule">🔍</button>
+  </section>
+
+  <!-- ÉTAPE 3 : RÉCAPITULATIF INCROYABLE & EXPORT IMAGE / PDF -->
+  <section id="stage3" class="stage">
+    <div class="surprise-wrapper">
+      <!-- Zone exacte qui sera exportée en Image (mobile) ou PDF (ordinateur) -->
+      <div id="souvenirCard">
+        <span class="date-pill" style="margin-bottom:6px;">✨ Case Finale • 24 Décembre ✨</span>
+        <div><span class="castle-crown">🏰</span></div>
+        <h1 class="title-serif" style="font-size:23px; margin:2px 0 4px;">Joyeux Noël Manon</h1>
+        <p class="subtitle" style="margin-bottom:4px;">La magie commence très bientôt rien que nous deux…</p>
+
+        <!-- Empilement propre des 2 billets VIP -->
+        <div class="tickets-fan">
+          <div class="vip-ticket left">
+            <div class="ticket-top-row"><span>PASS VIP • N°1</span><span>ADMIT ONE</span></div>
+            <div class="ticket-main-title">Disneyland Paris</div>
+            <div class="ticket-bottom-row"><span>📅 30 octobre</span><span>Pour Toi ✨</span></div>
+          </div>
+          <div class="vip-ticket right">
+            <div class="ticket-top-row"><span>PASS VIP • N°2</span><span>INVITATION</span></div>
+            <div class="ticket-main-title">Disneyland Paris</div>
+            <div class="ticket-bottom-row"><span>📅 30 octobre</span><span>Nous Deux ❤️</span></div>
+          </div>
+        </div>
+
+        <div class="recap-badges">
+          <div class="r-badge"><small>Places</small><strong>2 VIP</strong></div>
+          <div class="r-badge"><small>Date</small><strong>30 oct.</strong></div>
+          <div class="r-badge"><small>Code</small><strong>12-28-30</strong></div>
+        </div>
+
+        <p class="surprise-footer-note">
+          Prépare tes oreilles de Minnie, un moment féerique nous attend ! ✨❤️
+        </p>
+      </div>
+
+      <!-- Boutons d'action sous la carte souvenir -->
+      <div class="actions-stack">
+        <button class="btn-gold" id="downloadBtn" style="max-width:100%;">Enregistrer le souvenir ✨</button>
+        <div class="actions-row">
+          <button class="btn-outline" id="backToGlobeBtn">🔮 Revenir sur la boule</button>
+          <button class="btn-outline" id="fireworksBtn">🎆 Feux d'artifice</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "https://unpkg.com/three@0.160.0/build/three.module.js",
+        "three/addons/": "https://unpkg.com/three@0.160.0/examples/jsm/"
+      }
+    }
+  </script>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+    // Détection mobile pour adapter le bouton (Image sur téléphone, PDF sur ordinateur)
+    const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+    const downloadBtn = document.getElementById('downloadBtn');
+    downloadBtn.textContent = isMobile
+      ? "📸 Enregistrer l'image souvenir"
+      : "📄 Enregistrer le PDF souvenir";
+
+    // Ciel étoilé
+    const sky = document.getElementById('sky');
+    for (let i = 0; i < 70; i++) {
+      const s = document.createElement('div');
+      s.className = 'star';
+      const sz = Math.random() * 2.4 + 1;
+      s.style.width = sz + 'px';
+      s.style.height = sz + 'px';
+      s.style.left = Math.random() * 100 + '%';
+      s.style.top = Math.random() * 100 + '%';
+      s.style.setProperty('--dur', (Math.random() * 3 + 2) + 's');
+      sky.appendChild(s);
+    }
+
+    function burstParticles(x, y, emojis = ['✨','⭐','❤️','🎆'], count = 18) {
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement('div');
+        el.className = 'sparkle-burst';
+        el.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+        el.style.left = x + 'px';
+        el.style.top = y + 'px';
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const dist = 70 + Math.random() * 150;
+        el.style.setProperty('--tx', `${Math.cos(angle) * dist}px`);
+        el.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
+        el.style.setProperty('--rot', `${(Math.random() - 0.5) * 320}deg`);
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 1450);
+      }
+    }
+
+    let fireworkInterval = null;
+    function launchGrandFireworks() {
+      const emojis = ['✨','🎆','🏰','⭐','❤️','🎉'];
+      let waves = 0;
+      if (fireworkInterval) clearInterval(fireworkInterval);
+      fireworkInterval = setInterval(() => {
+        const x = window.innerWidth * (0.18 + Math.random() * 0.64);
+        const y = window.innerHeight * (0.15 + Math.random() * 0.55);
+        burstParticles(x, y, emojis, 18);
+        waves++;
+        if (waves >= 6) clearInterval(fireworkInterval);
+      }, 480);
+    }
+
+    function showStage(num) {
+      document.querySelectorAll('.stage').forEach(st => st.classList.remove('active'));
+      document.getElementById('stage' + num).classList.add('active');
+      document.getElementById('zoomBtn').style.display = (num === 2) ? 'flex' : 'none';
+      if (num === 3) launchGrandFireworks();
+    }
+
+    // Export Image (mobile) ou PDF (ordinateur) avec correctif de police / chevauchement
+    downloadBtn.addEventListener('click', async () => {
+      const originalText = downloadBtn.textContent;
+      downloadBtn.textContent = "⏳ Préparation du souvenir…";
+      downloadBtn.disabled = true;
+
+      const card = document.getElementById('souvenirCard');
+      const oldFont = card.style.fontFamily;
+      const tickets = card.querySelectorAll('.vip-ticket');
+      const oldTransforms = [];
+      tickets.forEach((t, i) => {
+        oldTransforms[i] = t.style.transform;
+        t.style.transform = 'none';
+      });
+
+      card.style.fontFamily = '-apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif';
+      card.classList.add('exporting');
+
+      try {
+        await document.fonts.ready;
+        const canvas = await html2canvas(card, {
+          scale: 3,
+          backgroundColor: '#0e1430',
+          useCORS: true,
+          letterRendering: false,
+          onclone: (clonedDoc) => {
+            const c = clonedDoc.getElementById('souvenirCard');
+            c.querySelectorAll('*').forEach(el => {
+              el.style.letterSpacing = '0px';
+              el.style.wordSpacing = 'normal';
+            });
+          }
+        });
+
+        if (isMobile) {
+          const link = document.createElement('a');
+          link.download = 'Surprise-Disneyland-Manon.png';
+          link.href = canvas.toDataURL('image/png');
+          link.click();
+        } else {
+          const { jsPDF } = window.jspdf;
+          const pdf = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+          pdf.setFillColor(8, 12, 30);
+          pdf.rect(0, 0, 210, 297, 'F');
+
+          const imgData = canvas.toDataURL('image/png');
+          const pdfWidth = 155;
+          const pdfHeight = (canvas.height * pdfWidth) / canvas.width;
+          const x = (210 - pdfWidth) / 2;
+          const y = (297 - pdfHeight) / 2;
+
+          pdf.addImage(imgData, 'PNG', x, y, pdfWidth, pdfHeight);
+          pdf.save('Surprise-Disneyland-Manon.pdf');
+        }
+
+        burstParticles(window.innerWidth / 2, window.innerHeight / 2, ['✨','🎉','💛'], 20);
+      } catch (err) {
+        alert("Impossible de générer le fichier pour le moment.");
+      } finally {
+        card.style.fontFamily = oldFont;
+        card.classList.remove('exporting');
+        tickets.forEach((t, i) => t.style.transform = oldTransforms[i]);
+        downloadBtn.textContent = originalText;
+        downloadBtn.disabled = false;
+      }
+    });
+
+    document.getElementById('fireworksBtn').addEventListener('click', launchGrandFireworks);
+    document.getElementById('backToGlobeBtn').addEventListener('click', () => showStage(2));
+
+    // =================================================================
+    // ÉTAPE 1 : CADENAS 3D RÉALISTE (122830)
+    // =================================================================
+    const SECRET = [1, 2, 2, 8, 3, 0];
+    const currentDigits = [0, 0, 0, 0, 0, 0];
+    let unlocked = false;
+
+    const padlockBody = document.getElementById('padlockBody');
+    const dialsRow = document.getElementById('dialsRow');
+    const DIAL_HEIGHT = 78;
+    const dialTracks = [];
+    const ledDots = [];
+
+    document.getElementById('openLockBtn').addEventListener('click', () => {
+      document.getElementById('giftIntro').style.display = 'none';
+      document.getElementById('lockInterface').style.display = 'block';
+    });
+
+    for (let i = 0; i < 6; i++) {
+      const col = document.createElement('div'); col.className = 'dial-col';
+      const drum = document.createElement('div'); drum.className = 'dial-drum';
+      const track = document.createElement('div'); track.className = 'dial-track';
+      for (let d = 0; d <= 9; d++) {
+        const num = document.createElement('div'); num.className = 'dial-digit'; num.textContent = d;
+        track.appendChild(num);
+      }
+      drum.appendChild(track); dialTracks.push(track);
+      const led = document.createElement('div'); led.className = 'led-dot'; ledDots.push(led);
+      col.appendChild(drum); col.appendChild(led); dialsRow.appendChild(col);
+
+      let startY = 0, startVal = 0, isDragging = false;
+      drum.addEventListener('pointerdown', (e) => {
+        if (unlocked) return;
+        drum.setPointerCapture(e.pointerId);
+        isDragging = true; startY = e.clientY; startVal = currentDigits[i];
+        track.style.transition = 'none';
+      });
+      drum.addEventListener('pointermove', (e) => {
+        if (!isDragging || unlocked) return;
+        let nextVal = Math.max(0, Math.min(9, startVal + (startY - e.clientY) / 34));
+        track.style.transform = `translateY(${-nextVal * DIAL_HEIGHT}px)`;
+      });
+      const finishDrag = (e) => {
+        if (!isDragging || unlocked) return;
+        isDragging = false;
+        const delta = startY - e.clientY;
+        let snapped = Math.round(startVal + delta / 34);
+        snapped = Math.max(0, Math.min(9, snapped));
+        if (Math.abs(delta) < 8) snapped = (startVal + 1) % 10;
+        setDigit(i, snapped);
+      };
+      drum.addEventListener('pointerup', finishDrag);
+      drum.addEventListener('pointercancel', finishDrag);
+      drum.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        if (unlocked) return;
+        setDigit(i, (currentDigits[i] + (e.deltaY > 0 ? 1 : -1) + 10) % 10);
+      }, { passive: false });
+    }
+
+    function setDigit(idx, val) {
+      currentDigits[idx] = val;
+      dialTracks[idx].style.transition = 'transform 0.22s cubic-bezier(0.22, 1.3, 0.36, 1)';
+      dialTracks[idx].style.transform = `translateY(${-val * DIAL_HEIGHT}px)`;
+      padlockBody.classList.remove('shake-lock'); void padlockBody.offsetWidth; padlockBody.classList.add('shake-lock');
+      if (navigator.vibrate) navigator.vibrate(14);
+      checkCode();
+    }
+
+    function checkCode() {
+      let ok = 0;
+      for (let i = 0; i < 6; i++) {
+        const match = currentDigits[i] === SECRET[i];
+        ledDots[i].classList.toggle('warm', match);
+        if (match) ok++;
+      }
+      const d1 = currentDigits[0] === 1 && currentDigits[1] === 2;
+      const d2 = currentDigits[2] === 2 && currentDigits[3] === 8;
+      const d3 = currentDigits[4] === 3 && currentDigits[5] === 0;
+
+      document.getElementById('clue1').classList.toggle('solved', d1);
+      document.getElementById('clue1').querySelector('.clue-status').textContent = d1 ? '12 ✓' : '••';
+      document.getElementById('clue2').classList.toggle('solved', d2);
+      document.getElementById('clue2').querySelector('.clue-status').textContent = d2 ? '28 ✓' : '••';
+      document.getElementById('clue3').classList.toggle('solved', d3);
+      document.getElementById('clue3').querySelector('.clue-status').textContent = d3 ? '30 ✓' : '••';
+
+      if (ok === 6 && !unlocked) {
+        unlocked = true;
+        document.getElementById('shackle').classList.add('unlocked');
+        padlockBody.classList.add('unlock-glow');
+        if (navigator.vibrate) navigator.vibrate([50, 30, 90]);
+        burstParticles(window.innerWidth / 2, window.innerHeight / 2, ['✨','🔓','⭐','💛'], 28);
+        setTimeout(() => { showStage(2); initThreeGlobe(); }, 1200);
+      }
+    }
+
+    // =================================================================
+    // ÉTAPE 2 : BOULE À NEIGE 3D
+    // =================================================================
+    let sceneInitialized = false, globeDiscovered = false, shakeProgress = 0, stormIntensity = 1.0, globeShakeTime = 0;
+    let isZoomedTop = false, cameraTargetPos = null, controlsTargetGoal = null;
+    let camera, controls, scene, renderer, globeGroup, parkGroup, opaqueBlizzardMesh, snowPoints, snowVelocities;
+    let carouselGroup, ferrisWheelGroup, fireworksGroup, trainCars = [], coasterCurve;
+
+    const NORMAL_CAM = new THREE.Vector3(0, 2.8, 9.2);
+    const NORMAL_TARGET = new THREE.Vector3(0, 0.9, 0);
+    const ZOOM_TILTED_CAM = new THREE.Vector3(3.6, 3.9, 4.1);
+    const ZOOM_TILTED_TARGET = new THREE.Vector3(0, 0.65, 0);
+
+    function initThreeGlobe() {
+      if (sceneInitialized) return;
+      sceneInitialized = true;
+
+      scene = new THREE.Scene();
+      camera = new THREE.PerspectiveCamera(42, window.innerWidth / window.innerHeight, 0.1, 100);
+      camera.position.copy(NORMAL_CAM);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.toneMapping = THREE.ACESFilmicToneMapping;
+      renderer.toneMappingExposure = 1.2;
+      document.getElementById('canvasContainer').appendChild(renderer.domElement);
+
+      controls = new OrbitControls(camera, renderer.domElement);
+      controls.enableDamping = true; controls.dampingFactor = 0.06;
+      controls.minDistance = 3.2; controls.maxDistance = 13; controls.maxPolarAngle = Math.PI * 0.56;
+      controls.target.copy(NORMAL_TARGET);
+
+      scene.add(new THREE.HemisphereLight(0xdce6ff, 0x262040, 1.2));
+      const dirLight = new THREE.DirectionalLight(0xfff2d6, 1.55); dirLight.position.set(5, 8, 6); scene.add(dirLight);
+      const castleGlow = new THREE.PointLight(0xffb8e6, 2.4, 6.5); castleGlow.position.set(0, 1.65, 0.3); scene.add(castleGlow);
+      const streetGlow = new THREE.PointLight(0xffd27d, 1.4, 4.5); streetGlow.position.set(0, 0.6, 1.5); scene.add(streetGlow);
+
+      globeGroup = new THREE.Group(); scene.add(globeGroup);
+
+      const goldMat = new THREE.MeshStandardMaterial({ color: 0xf5d076, roughness: 0.25, metalness: 0.88 });
+      const base = new THREE.Mesh(
+        new THREE.CylinderGeometry(2.45, 2.75, 0.85, 48),
+        new THREE.MeshStandardMaterial({ color: 0x1d1612, roughness: 0.35, metalness: 0.25 })
+      );
+      base.position.y = -0.58; globeGroup.add(base);
+
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(2.46, 0.08, 16, 64), goldMat);
+      rim.rotation.x = Math.PI / 2; rim.position.y = -0.15; globeGroup.add(rim);
+
+      const pCanvas = document.createElement('canvas'); pCanvas.width = 512; pCanvas.height = 128;
+      const pctx = pCanvas.getContext('2d');
+      const g = pctx.createLinearGradient(0, 0, 512, 128);
+      g.addColorStop(0, '#c59332'); g.addColorStop(0.5, '#fce39d'); g.addColorStop(1, '#b88322');
+      pctx.fillStyle = g; pctx.fillRect(0, 0, 512, 128);
+      pctx.strokeStyle = '#3d2807'; pctx.lineWidth = 8; pctx.strokeRect(8, 8, 496, 112);
+      pctx.fillStyle = '#1e1404'; pctx.font = 'bold 42px Cinzel, serif';
+      pctx.textAlign = 'center'; pctx.textBaseline = 'middle'; pctx.fillText('Joyeux Noël Manon', 256, 66);
+      const plaque = new THREE.Mesh(
+        new THREE.BoxGeometry(1.75, 0.42, 0.08),
+        new THREE.MeshStandardMaterial({ map: new THREE.CanvasTexture(pCanvas), roughness: 0.3, metalness: 0.5 })
+      );
+      plaque.position.set(0, -0.56, 2.55); plaque.rotation.x = -0.14; globeGroup.add(plaque);
+
+      parkGroup = new THREE.Group(); parkGroup.visible = false; globeGroup.add(parkGroup);
+
+      const snowMat = new THREE.MeshStandardMaterial({ color: 0xf4f8ff, roughness: 0.9 });
+      const floor = new THREE.Mesh(new THREE.CylinderGeometry(2.38, 2.38, 0.25, 48), snowMat);
+      floor.position.y = -0.05; parkGroup.add(floor);
+
+      const street = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.02, 1.5), new THREE.MeshStandardMaterial({ color: 0xd9c2a3 }));
+      street.position.set(0, 0.08, 1.15); parkGroup.add(street);
+
+      const lake = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.55, 0.02, 32), new THREE.MeshStandardMaterial({ color: 0x67b8ff, roughness: 0.15, metalness: 0.6 }));
+      lake.scale.set(1.3, 1, 0.65); lake.position.set(0, 0.082, 0.62); parkGroup.add(lake);
+
+      // Château
+      const castle = new THREE.Group();
+      const pinkMat = new THREE.MeshStandardMaterial({ color: 0xf5b7d2, roughness: 0.45 });
+      const blueRoofMat = new THREE.MeshStandardMaterial({ color: 0x2656b5, roughness: 0.32, metalness: 0.25 });
+      const keep = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.72, 0.78), pinkMat); keep.position.y = 0.42; castle.add(keep);
+      [
+        [0, 1.15, 0, 0.24, 1.05, 0.3, 0.65], [-0.45, 0.8, 0.32, 0.14, 0.72, 0.19, 0.45],
+        [0.45, 0.8, 0.32, 0.14, 0.72, 0.19, 0.45], [-0.45, 0.75, -0.32, 0.13, 0.65, 0.18, 0.42],
+        [0.45, 0.75, -0.32, 0.13, 0.65, 0.18, 0.42], [-0.18, 0.98, 0.2, 0.11, 0.78, 0.16, 0.42],
+        [0.18, 0.98, 0.2, 0.11, 0.78, 0.16, 0.42],
+      ].forEach(([x, y, z, r, h, cr, ch]) => {
+        const cyl = new THREE.Mesh(new THREE.CylinderGeometry(r * 0.85, r, h, 16), pinkMat); cyl.position.set(x, y - h * 0.2, z); castle.add(cyl);
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(cr, ch, 16), blueRoofMat); roof.position.set(x, y + h * 0.3 + ch * 0.42, z); castle.add(roof);
+        const finial = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 8), goldMat); finial.position.set(x, y + h * 0.3 + ch * 0.88, z); castle.add(finial);
+      });
+      parkGroup.add(castle);
+
+      // Maisons Main Street
+      const houseColors = [0xffadad, 0xffd6a5, 0xfdffb6, 0xcaffbf];
+      [[-0.44, 1.05], [-0.44, 1.45], [0.44, 1.05], [0.44, 1.45]].forEach(([hx, hz], idx) => {
+        const hGroup = new THREE.Group();
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.28, 0.26), new THREE.MeshStandardMaterial({ color: houseColors[idx], roughness: 0.6 }));
+        body.position.y = 0.14;
+        const roof = new THREE.Mesh(new THREE.ConeGeometry(0.22, 0.16, 4), snowMat);
+        roof.rotation.y = Math.PI / 4; roof.position.y = 0.34;
+        hGroup.add(body, roof); hGroup.position.set(hx, 0.07, hz); parkGroup.add(hGroup);
+      });
+
+      // Sapins décorés
+      const ornamentColors = [0xff4d6d, 0xffd166, 0x4cc9f0];
+      [
+        [-1.7, -0.5], [-1.35, -1.2], [-0.8, -1.6], [-0.2, -1.78], [0.35, -1.75],
+        [0.95, -1.52], [1.62, -0.6], [1.55, 0.85], [0.85, 1.48], [-0.85, 1.52],
+        [-1.58, 0.85], [-1.05, 0.95], [1.05, 0.95]
+      ].forEach(([tx, tz], i) => {
+        const tree = new THREE.Group();
+        const t1 = new THREE.Mesh(new THREE.ConeGeometry(0.19, 0.34, 8), new THREE.MeshStandardMaterial({ color: 0x1b4d3e })); t1.position.y = 0.24;
+        const t2 = new THREE.Mesh(new THREE.ConeGeometry(0.14, 0.26, 8), new THREE.MeshStandardMaterial({ color: 0x246a54 })); t2.position.y = 0.42;
+        const cap = new THREE.Mesh(new THREE.ConeGeometry(0.09, 0.14, 8), snowMat); cap.position.y = 0.54;
+        tree.add(t1, t2, cap);
+        const orb = new THREE.Mesh(new THREE.SphereGeometry(0.025, 6, 6), new THREE.MeshBasicMaterial({ color: ornamentColors[i % ornamentColors.length] }));
+        orb.position.set(0.1, 0.28, 0.08); tree.add(orb);
+        tree.position.set(tx, 0.04, tz); parkGroup.add(tree);
+      });
+
+      // Feux d'artifice au-dessus du château
+      fireworksGroup = new THREE.Group(); fireworksGroup.position.set(0, 2.05, -0.2);
+      for (let i = 0; i < 16; i++) {
+        const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.035), new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xffef9f : 0xff9ec7 }));
+        const r = 0.35 + Math.random() * 0.55, th = Math.random() * Math.PI * 2, ph = Math.random() * Math.PI * 0.7;
+        star.position.set(r * Math.sin(ph) * Math.cos(th), r * Math.cos(ph) * 0.45, r * Math.sin(ph) * Math.sin(th));
+        fireworksGroup.add(star);
+      }
+      parkGroup.add(fireworksGroup);
+
+      // Rollercoaster animé
+      coasterCurve = new THREE.CatmullRomCurve3([
+        new THREE.Vector3(-1.45, 0.28, 0.4), new THREE.Vector3(-1.25, 0.82, -0.7),
+        new THREE.Vector3(-0.3, 0.42, -1.55), new THREE.Vector3(0.95, 0.95, -1.1),
+        new THREE.Vector3(1.55, 0.35, -0.1), new THREE.Vector3(1.25, 0.62, 1.05),
+        new THREE.Vector3(0.25, 0.22, 1.55), new THREE.Vector3(-0.95, 0.52, 1.2),
+      ], true);
+      parkGroup.add(new THREE.Mesh(new THREE.TubeGeometry(coasterCurve, 90, 0.035, 8, true), new THREE.MeshStandardMaterial({ color: 0xff5e6c, metalness: 0.6 })));
+      for (let i = 0; i < 4; i++) {
+        const car = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.09, 0.2), new THREE.MeshStandardMaterial({ color: [0xffe066, 0xff6b6b, 0x4ecdc4, 0xf78fb3][i] }));
+        parkGroup.add(car); trainCars.push({ mesh: car, offset: i * 0.028 });
+      }
+
+      // Carrousel & Grande roue
+      carouselGroup = new THREE.Group(); carouselGroup.position.set(-1.15, 0.1, 0.35);
+      carouselGroup.add(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.35, 0.08, 20), goldMat));
+      const cRoof = new THREE.Mesh(new THREE.ConeGeometry(0.34, 0.24, 20), new THREE.MeshStandardMaterial({ color: 0x7a28cb })); cRoof.position.y = 0.42; carouselGroup.add(cRoof);
+      parkGroup.add(carouselGroup);
+
+      const ferrisStand = new THREE.Group(); ferrisStand.position.set(1.18, 0.08, 0.3); ferrisStand.rotation.y = -0.65;
+      ferrisWheelGroup = new THREE.Group(); ferrisWheelGroup.position.set(0, 0.62, 0);
+      ferrisWheelGroup.add(new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.025, 8, 28), goldMat));
+      ferrisStand.add(ferrisWheelGroup); parkGroup.add(ferrisStand);
+
+      // Blizzard opaque + Verre + Flocons
+      opaqueBlizzardMesh = new THREE.Mesh(
+        new THREE.SphereGeometry(2.44, 48, 48),
+        new THREE.MeshStandardMaterial({ color: 0xeaf2ff, roughness: 0.92, transparent: true, opacity: 1.0 })
+      );
+      opaqueBlizzardMesh.position.y = 1.02; globeGroup.add(opaqueBlizzardMesh);
+
+      const glassSphere = new THREE.Mesh(
+        new THREE.SphereGeometry(2.52, 48, 48),
+        new THREE.MeshPhysicalMaterial({ color: 0xffffff, transparent: true, opacity: 0.18, roughness: 0.08, reflectivity: 0.95, depthWrite: false })
+      );
+      glassSphere.position.y = 1.02; globeGroup.add(glassSphere);
+
+      const snowCount = 700, snowPos = new Float32Array(snowCount * 3); snowVelocities = new Float32Array(snowCount);
+      for (let i = 0; i < snowCount; i++) {
+        const r = Math.random() * 2.35, th = Math.random() * Math.PI * 2, ph = Math.acos(2 * Math.random() - 1);
+        snowPos[i * 3] = r * Math.sin(ph) * Math.cos(th);
+        snowPos[i * 3 + 1] = 1.02 + r * Math.cos(ph) * 0.88;
+        snowPos[i * 3 + 2] = r * Math.sin(ph) * Math.sin(th);
+        snowVelocities[i] = 0.008 + Math.random() * 0.014;
+      }
+      const snowGeo = new THREE.BufferGeometry(); snowGeo.setAttribute('position', new THREE.BufferAttribute(snowPos, 3));
+      snowPoints = new THREE.Points(snowGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.09, transparent: true, opacity: 0.95 }));
+      globeGroup.add(snowPoints);
+
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+      animate();
+    }
+
+    let tClock = 0;
+    function animate() {
+      requestAnimationFrame(animate);
+      tClock += 0.016;
+      if (globeGroup) {
+        if (globeShakeTime > 0) {
+          globeShakeTime = Math.max(0, globeShakeTime - 0.02);
+          const amp = globeShakeTime * 0.45;
+          globeGroup.rotation.z = Math.sin(tClock * 42) * amp;
+          globeGroup.position.x = Math.sin(tClock * 48) * (amp * 0.9);
+        } else {
+          globeGroup.rotation.z *= 0.85;
+          globeGroup.position.x *= 0.85;
+        }
+      }
+      if (cameraTargetPos) {
+        camera.position.lerp(cameraTargetPos, 0.08);
+        controls.target.lerp(controlsTargetGoal, 0.08);
+        if (camera.position.distanceTo(cameraTargetPos) < 0.05) cameraTargetPos = null;
+      }
+      controls.update();
+      if (carouselGroup) carouselGroup.rotation.y += 0.018;
+      if (ferrisWheelGroup) ferrisWheelGroup.rotation.z -= 0.008;
+      if (fireworksGroup) fireworksGroup.rotation.y += 0.007;
+      if (coasterCurve) {
+        trainCars.forEach(({ mesh, offset }) => {
+          const t = (tClock * 0.14 + offset) % 1;
+          mesh.position.copy(coasterCurve.getPoint(t));
+          mesh.lookAt(coasterCurve.getPoint((t + 0.01) % 1));
+        });
+      }
+      if (snowPoints) {
+        const pos = snowPoints.geometry.attributes.position.array;
+        for (let i = 0; i < snowVelocities.length; i++) {
+          const ix = i * 3; pos[ix + 1] -= snowVelocities[i] * (1 + stormIntensity * 5);
+          if (pos[ix + 1] < 0.1) pos[ix + 1] = 2.6 + Math.random() * 0.4;
+        }
+        snowPoints.geometry.attributes.position.needsUpdate = true;
+      }
+      if (globeDiscovered && stormIntensity > 0) {
+        stormIntensity = Math.max(0, stormIntensity - 0.015);
+        opaqueBlizzardMesh.material.opacity = stormIntensity;
+        if (stormIntensity <= 0.01) opaqueBlizzardMesh.visible = false;
+      }
+      renderer.render(scene, camera);
+    }
+
+    document.getElementById('shakeBtn').addEventListener('click', () => {
+      if (globeDiscovered) return;
+      globeShakeTime = 0.7;
+      shakeProgress = Math.min(100, shakeProgress + 30);
+      document.getElementById('shakeBarFill').style.width = shakeProgress + '%';
+      if (navigator.vibrate) navigator.vibrate(25);
+      if (shakeProgress >= 100) {
+        globeDiscovered = true;
+        parkGroup.visible = true;
+        document.getElementById('globeBanner').textContent = '✨ Disneyland Paris se révèle… ✨';
+        document.getElementById('shakeBar').style.display = 'none';
+        document.getElementById('shakeBtn').style.display = 'none';
+        document.getElementById('revealSurpriseBtn').style.display = 'inline-block';
+        burstParticles(window.innerWidth / 2, window.innerHeight / 2, ['✨','🏰','⭐','❄️'], 24);
+      }
+    });
+
+    document.getElementById('zoomBtn').addEventListener('click', () => {
+      isZoomedTop = !isZoomedTop;
+      cameraTargetPos = isZoomedTop ? ZOOM_TILTED_CAM.clone() : NORMAL_CAM.clone();
+      controlsTargetGoal = isZoomedTop ? ZOOM_TILTED_TARGET.clone() : NORMAL_TARGET.clone();
+      document.getElementById('zoomBtn').textContent = isZoomedTop ? '↺' : '🔍';
+    });
+
+    document.getElementById('revealSurpriseBtn').addEventListener('click', () => showStage(3));
+  </script>
+</body>
+</html>
